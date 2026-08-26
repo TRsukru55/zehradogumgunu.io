@@ -1,184 +1,408 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Doğum Günün Kutlu Olsun Prenses 🎂</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    body { font-family: 'Poppins', sans-serif; background: #fff6f9; overflow-y: auto; }
-    .card { background: #fff; border-radius: 1.5rem; box-shadow: 0 8px 30px rgba(0,0,0,0.08); }
-    .hearts span { position: absolute; color: #ff6b9d; font-size: 20px; animation: float 8s linear infinite; }
-    @keyframes float { 0% { transform: translateY(100vh); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateY(-10vh); opacity: 0; } }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İyi ki Doğdun...</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti for interactions -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
-    .wish-accepted { animation: fadeInOut 3s ease forwards; }
-    @keyframes fadeInOut { 0% { opacity: 0; transform: scale(0.8); } 20% { opacity: 1; transform: scale(1.05); } 80% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(0.8); } }
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        'night-blue': '#0f172a',
+                        'starlight': '#e2e8f0',
+                    },
+                    animation: {
+                        'float': 'float 4s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'fade-in': 'fadeIn 1.5s ease-out',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Dark, romantic gradient background */
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+            background-attachment: fixed;
+            -webkit-tap-highlight-color: transparent;
+            color: #e2e8f0;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
 
-    .stars span { position: absolute; color: gold; font-size: 24px; animation: twinkle 2s infinite alternate; }
-    @keyframes twinkle { from { opacity: 0.3; } to { opacity: 1; } }
+        .text-glow {
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+        }
 
-    .music-btn { background: linear-gradient(135deg, #ff85a2, #ff6b9d); color: #fff; font-weight: 600; border-radius: 9999px; padding: 0.5rem 1.25rem; display: inline-flex; align-items: center; gap: 0.5rem; box-shadow: 0 4px 12px rgba(255,107,157,0.35); transition: transform .2s, box-shadow .2s; }
-    .music-btn:hover { transform: scale(1.06); box-shadow: 0 6px 16px rgba(255,107,157,0.5); }
+        /* Custom scrollbar for gallery */
+        .gallery-scroll::-webkit-scrollbar {
+            height: 6px;
+        }
+        .gallery-scroll::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        .gallery-scroll::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
 
-    #muteToggle { position: fixed; top: 1rem; right: 1rem; z-index: 50; }
-    #modal .letter-bg { background: url('mektup-bg.jpg') no-repeat center/cover; color: #222; }
-  </style>
+        #modal-overlay {
+            backdrop-filter: blur(8px);
+        }
+
+        .polaroid {
+            background: #fff;
+            padding: 8px 8px 24px 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transform: rotate(-2deg);
+            transition: transform 0.3s;
+        }
+        .polaroid:hover {
+            transform: rotate(0deg) scale(1.05);
+        }
+        .polaroid-text {
+            color: #333;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 0.875rem;
+            text-align: center;
+            margin-top: 8px;
+        }
+    </style>
 </head>
-<body class="p-6 relative overflow-x-hidden">
+<body class="antialiased min-h-screen relative overflow-x-hidden">
 
-  <div class="hearts">
-    <span style="left:10%">❤</span>
-    <span style="left:30%">❤</span>
-    <span style="left:50%">❤</span>
-    <span style="left:70%">❤</span>
-    <span style="left:90%">❤</span>
-  </div>
+    <!-- Ambient glowing orbs -->
+    <div class="fixed top-[-10%] left-[-10%] w-96 h-96 bg-indigo-500 rounded-full mix-blend-screen filter blur-[100px] opacity-20 animate-pulse-slow"></div>
+    <div class="fixed bottom-[-10%] right-[-10%] w-96 h-96 bg-rose-500 rounded-full mix-blend-screen filter blur-[100px] opacity-10 animate-pulse-slow" style="animation-delay: 2s;"></div>
 
-  <main class="card max-w-3xl w-full mx-auto p-8 text-center relative z-10 mt-10 mb-20">
-    <h1 class="text-3xl md:text-4xl font-bold text-gray-900">🎉 Doğum Günün Kutlu Olsun, Prenses! 🎂</h1>
-    <p class="text-gray-500 mt-2">Bugün sadece senin günün. İyi ki doğdun, iyi ki varsın 💖</p>
+    <!-- Floating Audio Control -->
+    <button id="muteBtn" onclick="toggleMute()" class="fixed top-4 right-4 z-50 glass-card px-4 py-2 rounded-full text-gray-300 font-medium text-sm flex items-center gap-2 hover:bg-white/10 transition-all shadow-lg border border-white/20">
+        <i id="muteIcon" class="fas fa-music"></i>
+        <span id="muteText">Şarkımızı Aç</span>
+    </button>
 
-    <div class="flex flex-col md:flex-row items-center gap-6 mt-8">
-      <div class="w-36 h-36 rounded-full bg-pink-100 border-4 border-white shadow overflow-hidden">
-        <img src="prenses.jpg" alt="Prenses Fotoğrafı" class="w-full h-full object-cover">
-      </div>
-      <div class="flex-1 border border-pink-200 bg-pink-50 p-4 rounded-xl text-gray-700">
-        Bir şeyler yapmayı denedim, bilmiyorum oldu mu 🤭💌
-      </div>
+    <!-- Main Container -->
+    <main class="w-full max-w-md mx-auto p-4 pt-20 pb-24 relative z-10 animate-fade-in">
+        
+        <header class="text-center mb-10 relative">
+            <h1 class="text-3xl font-light mt-6 mb-3 text-gray-200">
+                İyi ki Doğdun...<br>
+                <span class="font-serif text-4xl font-bold block mt-2 text-white text-glow">Belki Uzaktayız Ama...</span>
+            </h1>
+            <p class="text-gray-400 text-sm px-4 leading-relaxed mt-4">
+                Bugün senin 18. yaş günün. Eski sitemize belki bir umut girersin diye, senin için burayı değiştirdim.
+            </p>
+        </header>
+
+        <div class="flex justify-center mb-10 relative">
+            <div class="relative w-36 h-36">
+                <div class="absolute inset-0 rounded-full bg-gradient-to-tr from-indigo-400 to-purple-400 animate-pulse-slow blur-md opacity-50"></div>
+                <!-- Ana Profil Fotoğrafı -->
+                <img src="ana-fotograf.jpg" onerror="this.src='https://placehold.co/300x300/312e81/ffffff?text=Senin+Fotografin'" alt="Sen" class="relative w-full h-full object-cover rounded-full border-2 border-white/30 shadow-2xl z-10">
+                <div class="absolute -bottom-2 -right-2 bg-gradient-to-br from-indigo-600 to-purple-700 text-white w-12 h-12 flex items-center justify-center rounded-full border-2 border-white/20 shadow-lg z-20 font-bold text-xl font-serif">
+                    18
+                </div>
+            </div>
+        </div>
+
+        <div class="space-y-4 mb-12">
+            <button onclick="openLetter()" class="w-full bg-white/10 hover:bg-white/20 border border-white/30 backdrop-blur-md text-white rounded-2xl py-4 font-semibold text-lg shadow-lg transform transition hover:-translate-y-1 flex items-center justify-center gap-3">
+                <i class="fas fa-envelope-open-text text-xl"></i>
+                İçimden Gelenler (Sürpriz Mektup)
+            </button>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <button onclick="makeAWish()" class="glass-card hover:bg-white/10 text-gray-200 rounded-2xl py-3 font-medium shadow-sm transform transition hover:-translate-y-1 flex justify-center items-center gap-2">
+                    <i class="fas fa-star text-yellow-300"></i>
+                    Bizi Dile
+                </button>
+                <button onclick="toggleMusic()" id="mainMusicBtn" class="glass-card hover:bg-white/10 text-gray-200 rounded-2xl py-3 font-medium shadow-sm transform transition hover:-translate-y-1 flex justify-center items-center gap-2">
+                    <i class="fas fa-play" id="mainMusicIcon"></i>
+                    <span id="mainMusicText">Şarkımız</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="space-y-8">
+            
+            <!-- Fotoğraf Galerisi (Genişletilmiş) -->
+            <div class="glass-card rounded-3xl p-5">
+                <h3 class="font-serif text-xl font-bold text-white mb-4 flex items-center gap-2 border-b border-white/10 pb-2">
+                    <i class="fas fa-camera-retro text-indigo-400"></i> Unutamadığım Anılarımız
+                </h3>
+                <p class="text-xs text-gray-400 mb-4">Seninle olan her anımız çok değerliydi...</p>
+                
+                <!-- Çoklu Fotoğraf Izgarası (Grid) - 6 Fotoğraf -->
+                <div class="grid grid-cols-2 gap-3 sm:gap-4 pb-2">
+                    
+                    <!-- FOTOĞRAF 1 -->
+                    <div class="polaroid" style="transform: rotate(-3deg);">
+                        <img src="foto1.jpg" onerror="this.src='https://placehold.co/400x500/cbd5e1/475569?text=FOTO+1+EKLE'" class="w-full h-32 sm:h-40 object-cover" alt="Anı 1">
+                        <div class="polaroid-text">O güzel gün...</div>
+                    </div>
+                    
+                    <!-- FOTOĞRAF 2 -->
+                    <div class="polaroid" style="transform: rotate(2deg);">
+                        <img src="foto2.jpg" onerror="this.src='https://placehold.co/400x500/cbd5e1/475569?text=FOTO+2+EKLE'" class="w-full h-32 sm:h-40 object-cover" alt="Anı 2">
+                        <div class="polaroid-text">Gülüşün...</div>
+                    </div>
+
+                    <!-- FOTOĞRAF 3 -->
+                    <div class="polaroid" style="transform: rotate(-1deg);">
+                        <img src="foto3.jpg" onerror="this.src='https://placehold.co/400x500/cbd5e1/475569?text=FOTO+3+EKLE'" class="w-full h-32 sm:h-40 object-cover" alt="Anı 3">
+                        <div class="polaroid-text">Biz...</div>
+                    </div>
+
+                    <!-- FOTOĞRAF 4 -->
+                    <div class="polaroid" style="transform: rotate(3deg);">
+                        <img src="foto4.jpg" onerror="this.src='https://placehold.co/400x500/cbd5e1/475569?text=FOTO+4+EKLE'" class="w-full h-32 sm:h-40 object-cover" alt="Anı 4">
+                        <div class="polaroid-text">Hatırlıyor musun?</div>
+                    </div>
+
+                    <!-- FOTOĞRAF 5 -->
+                    <div class="polaroid" style="transform: rotate(-2deg);">
+                        <img src="foto5.jpg" onerror="this.src='https://placehold.co/400x500/cbd5e1/475569?text=FOTO+5+EKLE'" class="w-full h-32 sm:h-40 object-cover" alt="Anı 5">
+                        <div class="polaroid-text">En sevdiğim...</div>
+                    </div>
+
+                    <!-- FOTOĞRAF 6 -->
+                    <div class="polaroid" style="transform: rotate(1deg);">
+                        <img src="foto6.jpg" onerror="this.src='https://placehold.co/400x500/cbd5e1/475569?text=FOTO+6+EKLE'" class="w-full h-32 sm:h-40 object-cover" alt="Anı 6">
+                        <div class="polaroid-text">Keşke...</div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Video Alanı -->
+            <div class="glass-card rounded-3xl p-5">
+                <h3 class="font-serif text-xl font-bold text-white mb-4 flex items-center gap-2 border-b border-white/10 pb-2">
+                    <i class="fas fa-video text-rose-400"></i> O Anı Hatırlıyor Musun?
+                </h3>
+                <p class="text-sm text-gray-300 mb-4 italic">
+                    Bazen bu videoyu açıp sesini duyuyorum...
+                </p>
+                
+                <div class="relative rounded-xl overflow-hidden border border-white/20 bg-black shadow-lg">
+                    <!-- BURAYA VİDEO DOSYASININ İSMİNİ YAZ (Örn: src="bizim-video.mp4") -->
+                    <video controls class="w-full h-auto max-h-60 object-cover" poster="https://placehold.co/600x400/1e293b/ffffff?text=Videoyu+Baslat">
+                        <source src="bizim-video.mp4" type="video/mp4">
+                        Tarayıcınız video etiketini desteklemiyor.
+                    </video>
+                </div>
+            </div>
+
+            <!-- Message Card -->
+            <div class="glass-card rounded-3xl p-5 relative overflow-hidden group">
+                <div class="absolute -bottom-4 -right-2 text-6xl opacity-5 transform rotate-12">💔</div>
+                <p class="text-gray-300 italic text-sm relative z-10 leading-relaxed">
+                    "İnsan bazı şeylerin değerini kaybedince anlıyor derler. Ben senin değerini hep biliyordum ama şimdi yokluğunla yüzleşmek çok zor. Yine de, bugün senin günün. Seni gülümsetmek istedim."
+                </p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Modal for Surprise Letter -->
+    <div id="letterModal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4">
+        <!-- Backdrop -->
+        <div id="modal-overlay" class="absolute inset-0 bg-black bg-opacity-60" onclick="closeLetter()"></div>
+        
+        <!-- Modal Content (Açık renkli kağıt görünümü) -->
+        <div class="rounded-2xl p-8 max-w-sm w-full relative z-10 shadow-2xl transform scale-95 opacity-0 transition-all duration-300 ease-out bg-[#fdfbf7]" id="modalContent">
+            <!-- Arka plan kağıt dokusu veya resmi (mevcut mektup-bg.jpg dosyanı kullanır) -->
+            <div class="absolute inset-0 opacity-20 bg-cover bg-center rounded-2xl pointer-events-none" style="background-image: url('mektup-bg.jpg');"></div>
+            
+            <!-- Close Button -->
+            <button onclick="closeLetter()" class="absolute top-4 right-4 w-8 h-8 bg-black/5 rounded-full flex items-center justify-center text-gray-500 hover:bg-black/10 transition z-20">
+                <i class="fas fa-times"></i>
+            </button>
+            
+            <div class="text-center mb-6 relative z-10">
+                <h2 class="text-2xl font-bold font-serif text-gray-800">Canım...</h2>
+                <div class="w-12 h-1 bg-indigo-900 mx-auto mt-3 rounded-full opacity-50"></div>
+            </div>
+            
+            <div class="text-gray-700 text-sm leading-relaxed space-y-4 max-h-72 overflow-y-auto pr-2 relative z-10 font-sans">
+                <p>
+                    Belki şu an yan yana değiliz, belki aramızda sessizlik ve mesafeler var. Belki de bu yazdıklarımı hiçbir zaman okumayacaksın. Ama bugün senin 18. yaş günün ve ben bunu kutlamadan, sana içimden geçenleri söylemeden duramadım.
+                </p>
+                <p>
+                    Eski sitemize belki bir umut girersin diye burayı senin için güncelledim. Birlikte geçirdiğimiz anılar, güldüğümüz o anlar, gözlerine baktığım o saniyeler hala aklımın en güzel köşesinde duruyor. 
+                </p>
+                <p>
+                    Sen benim hayatıma giren en güzel şeysin. Hatalarımız olmuş olabilir, kırılmış olabiliriz ama benim kalbim hala bıraktığın yerde atıyor. Yeni yaşında, artık kendi ayakları üzerinde duran 18 yaşında genç bir kadın olarak, umarım yüzün hep güler ve hayallerin gerçek olur.
+                </p>
+                <p class="font-medium text-indigo-900">
+                    Eğer bir gün o eski günleri özler ve dönmek istersen... Bil ki ben buralardayım. Seni çok özledim ve hala çok seviyorum. 
+                </p>
+                <p class="italic text-right mt-4">
+                    İyi ki doğdun...
+                </p>
+            </div>
+            
+            <button onclick="closeLetter()" class="w-full mt-8 bg-indigo-900 text-white font-semibold py-3 rounded-xl shadow-md hover:bg-indigo-800 transition relative z-10">
+                Mektubu Kapat
+            </button>
+        </div>
     </div>
 
-    <div class="flex gap-4 justify-center mt-8 flex-wrap">
-      <button onclick="openLetter()" class="bg-pink-500 text-white px-6 py-2 rounded-full font-semibold shadow hover:scale-105 transition">📩 Sürpriz Mektubu Aç</button>
-      <button onclick="makeWish()" class="bg-white text-pink-500 border border-pink-300 px-6 py-2 rounded-full font-semibold shadow hover:scale-105 transition">✨ Bir Dilek Tut</button>
-    </div>
+    <!-- Müzik dosyanız: muzik1.mp3 -->
+    <audio id="bgMusic" loop>
+        <source src="muzik1.mp3" type="audio/mpeg">
+    </audio>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8 text-left">
-      <div class="p-4 rounded-xl border border-pink-100 bg-white shadow">
-        <h3 class="font-semibold text-gray-900">Bugünün Sözü 🌸</h3>
-        <p class="text-sm text-gray-500">“Bugün çok özel bir tarih… çünkü sen doğdun 💕”</p>
-      </div>
-      <div class="p-4 rounded-xl border border-pink-100 bg-white shadow">
-        <h3 class="font-semibold text-gray-900">Sana Meslekler 🎓</h3>
-        <p class="text-sm text-gray-500">Hemşire 👩‍⚕️ • Psikolog 🧠 • Katip 📑 • Adliye ⚖️</p>
-      </div>
-      <div class="p-4 rounded-xl border border-pink-100 bg-white shadow">
-        <h3 class="font-semibold text-gray-900">Random 🎲</h3>
-        <p class="text-sm text-gray-500">Random’a alıştırdın beni, artık her şeye random atıyorum 😅</p>
-      </div>
-    </div>
+    <script>
+        // Music Logic
+        const bgMusic = document.getElementById('bgMusic');
+        const muteIcon = document.getElementById('muteIcon');
+        const muteText = document.getElementById('muteText');
+        const mainMusicIcon = document.getElementById('mainMusicIcon');
+        const mainMusicText = document.getElementById('mainMusicText');
+        let isPlaying = false;
 
-    <div class="mt-8 flex flex-col items-center gap-3">
-      <audio id="bgMusic" src="muzik1.mp3" loop playsinline></audio>
-      <audio id="btnMusic" src="muzik2.mp3" playsinline></audio>
-      <button id="playToggle" class="music-btn">▶️ İkinci Müziği Çal</button>
-      <small class="text-gray-400">Arka plan müziği otomatik başlar; başlamazsa aşağıdaki düğmeyle başlatabilirsin 🎶</small>
-    </div>
+        function toggleMusic() {
+            if (isPlaying) {
+                bgMusic.pause();
+                isPlaying = false;
+                updateMusicUI(false);
+            } else {
+                bgMusic.play().then(() => {
+                    isPlaying = true;
+                    updateMusicUI(true);
+                }).catch(e => {
+                    console.log("Müzik otomatik başlatılamadı, kullanıcı etkileşimi gerekiyor.", e);
+                });
+            }
+        }
 
-    <footer class="mt-6 text-gray-400 text-sm">2025 • Zordu </footer>
-  </main>
+        function toggleMute() {
+            toggleMusic();
+        }
 
-  <button id="muteToggle" class="music-btn">🔇 Sesi Kapat</button>
+        function updateMusicUI(playing) {
+            if (playing) {
+                muteIcon.className = 'fas fa-pause';
+                muteText.innerText = 'Müziği Durdur';
+                mainMusicIcon.className = 'fas fa-pause';
+                mainMusicText.innerText = 'Müziği Durdur';
+            } else {
+                muteIcon.className = 'fas fa-music text-gray-400';
+                muteText.innerText = 'Şarkımızı Aç';
+                mainMusicIcon.className = 'fas fa-play';
+                mainMusicText.innerText = 'Şarkımız';
+            }
+        }
 
-  <div id="musicBanner" class="hidden fixed bottom-4 inset-x-0 flex justify-center z-50">
-    <button id="startMusic" class="music-btn">▶️ Müziği Başlat</button>
-  </div>
+        // Modal (Letter) Logic
+        const modal = document.getElementById('letterModal');
+        const modalContent = document.getElementById('modalContent');
 
-  <!-- Mektup Modal -->
-  <div id="modal" class="hidden fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-6 z-20 overflow-auto">
-    <div class="letter-bg rounded-2xl p-6 max-w-lg shadow-lg relative">
-      <div class="flex justify-between items-center mb-4">
-        <h2 class="text-lg font-bold">📜 Sana Bir Mektup</h2>
-        <button onclick="closeLetter()" class="text-black text-xl">✕</button>
-      </div>
-      <p><b>B</b>,</p>
-      <p>Arkana bak… Bu arka plan senin için 💖</p>
-      <p>Psikolog ol da ikimize yardım et biraz 😅</p>
-      <p>💌</p>
-    </div>
-  </div>
+        function openLetter() {
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modalContent.classList.remove('scale-95', 'opacity-0');
+                modalContent.classList.add('scale-100', 'opacity-100');
+            }, 10);
+            
+            // Soft, romantic confetti (hearts/stars vibe)
+            const defaults = { startVelocity: 20, spread: 360, ticks: 60, zIndex: 105 };
+            
+            function randomInRange(min, max) {
+                return Math.random() * (max - min) + min;
+            }
 
-  <!-- Dilek Modal -->
-  <div id="wishModal" class="hidden fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-6 z-20">
-    <div class="bg-white rounded-2xl p-6 max-w-md text-gray-700 shadow-lg text-center relative">
-      <button onclick="closeWish()" class="absolute top-2 right-3 text-gray-500 text-xl">✕</button>
-      <h2 class="text-lg font-bold mb-4">✨ Bir Dilek Tut</h2>
-      <input id="wishInput" type="text" placeholder="Dileğini yaz..." class="w-full border p-2 rounded mb-4" />
-      <button onclick="submitWish()" class="bg-pink-500 text-white px-6 py-2 rounded-full font-semibold shadow hover:scale-105 transition">Dileği Gönder</button>
-    </div>
-  </div>
+            const interval = setInterval(function() {
+                const particleCount = 20;
+                confetti(Object.assign({}, defaults, { 
+                    particleCount,
+                    origin: { x: randomInRange(0.1, 0.9), y: Math.random() - 0.2 },
+                    colors: ['#ffffff', '#a5b4fc', '#fda4af'] // White, soft blue, soft pink
+                }));
+            }, 250);
 
-  <div id="wishAccepted" class="hidden fixed inset-0 flex items-center justify-center z-30">
-    <div class="wish-accepted bg-white rounded-2xl p-6 shadow-lg text-center text-pink-600 font-bold text-xl relative">
-      <div class="stars">
-        <span style="top:10%;left:20%">⭐</span>
-        <span style="top:30%;left:70%">⭐</span>
-        <span style="top:60%;left:40%">⭐</span>
-        <span style="top:80%;left:80%">⭐</span>
-      </div>
-      <p id="wishMessage"></p>
-      <p id="extraMessage" class="mt-2 text-gray-700"></p>
-    </div>
-  </div>
+            setTimeout(() => clearInterval(interval), 1000);
+        }
 
-  <script>
-    function openLetter(){ document.getElementById('modal').classList.remove('hidden'); }
-    function closeLetter(){ document.getElementById('modal').classList.add('hidden'); }
+        function closeLetter() {
+            modalContent.classList.remove('scale-100', 'opacity-100');
+            modalContent.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
 
-    function makeWish(){ document.getElementById('wishModal').classList.remove('hidden'); }
-    function closeWish(){ document.getElementById('wishModal').classList.add('hidden'); }
-    function submitWish(){
-      const wish = document.getElementById('wishInput').value.trim();
-      if(wish){
-        document.getElementById('wishMessage').innerText = '🌟 Dileğin kabul oldu 🎉 (üniversite kazanmak olduğunu biliyorum)';
-        document.getElementById('extraMessage').innerText = '💫 kjdspıofıofh';
-        document.getElementById('wishModal').classList.add('hidden');
-        document.getElementById('wishInput').value = '';
-        const wa = document.getElementById('wishAccepted');
-        wa.classList.remove('hidden');
-        setTimeout(()=>{ wa.classList.add('hidden'); }, 4000);
-      }
-    }
+        // Wish Logic
+        function makeAWish() {
+            // Shooting stars effect instead of party confetti
+            const duration = 2000;
+            const end = Date.now() + duration;
 
-    const bg = document.getElementById('bgMusic');
-    const second = document.getElementById('btnMusic');
-    const toggle = document.getElementById('playToggle');
-    const muteBtn = document.getElementById('muteToggle');
-    const banner = document.getElementById('musicBanner');
-    const startBtn = document.getElementById('startMusic');
+            (function frame() {
+                confetti({
+                    particleCount: 2,
+                    angle: 60,
+                    spread: 25,
+                    origin: { x: 0, y: 0.8 },
+                    colors: ['#e2e8f0', '#818cf8']
+                });
+                confetti({
+                    particleCount: 2,
+                    angle: 120,
+                    spread: 25,
+                    origin: { x: 1, y: 0.8 },
+                    colors: ['#e2e8f0', '#818cf8']
+                });
 
-    function startBackgroundMusic(){
-      bg.play().then(()=>{ banner.classList.add('hidden'); }).catch(()=>{ banner.classList.remove('hidden'); });
-    }
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
 
-    window.addEventListener('load', startBackgroundMusic);
-    document.addEventListener('click', startBackgroundMusic, { once: true });
-    document.addEventListener('touchstart', startBackgroundMusic, { once: true });
-    startBtn.addEventListener('click', startBackgroundMusic);
-
-    let secondPlaying = false;
-    toggle.addEventListener('click', ()=>{
-      if(!secondPlaying){
-        bg.pause();
-        second.play().catch(()=>{});
-        secondPlaying = true;
-        toggle.textContent = '⏸️ İkinci Müziği Durdur';
-      } else {
-        second.pause();
-        bg.play().catch(()=>{});
-        secondPlaying = false;
-        toggle.textContent = '▶️ İkinci Müziği Çal';
-      }
-    });
-
-    let muted = false;
-    muteBtn.addEventListener('click', ()=>{
-      muted = !muted;
-      bg.muted = muted;
-      second.muted = muted;
-      muteBtn.textContent = muted ? '🔊 Sesi Aç' : '🔇 Sesi Kapat';
-    });
-  </script>
-
+            let toast = document.createElement('div');
+            toast.className = 'fixed bottom-10 left-1/2 transform -translate-x-1/2 bg-white text-indigo-900 px-6 py-3 rounded-full shadow-2xl z-50 animate-fade-in text-sm font-medium border border-indigo-100';
+            toast.innerHTML = '✨ Kalbimden geçen dilek gökyüzüne ulaştı... ✨';
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.8s ease';
+                setTimeout(() => toast.remove(), 800);
+            }, 3000);
+        }
+    </script>
 </body>
 </html>
